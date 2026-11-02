@@ -50,8 +50,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b0f14" },
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#05080a" },
+    { media: "(prefers-color-scheme: light)", color: "#f4fbf6" },
   ],
 };
 
@@ -77,6 +77,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="tr" data-theme="dark" suppressHydrationWarning>
       <head>
+        {/* Latin alt kümesi ilk boyamada gerekli: FOUT/CLS'yi azaltır. */}
+        <link
+          rel="preload"
+          href="/fonts/jetbrains-mono-400-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/jetbrains-mono-700-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <script dangerouslySetInnerHTML={{ __html: bootstrap }} />
       </head>
       <body>{children}</body>
