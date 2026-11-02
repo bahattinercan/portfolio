@@ -2,15 +2,13 @@ import Image from "next/image";
 import type { Lang } from "@/content";
 
 /**
- * Hero görseli: portre kartı.
- * Öncesinde teknik bir şema vardı; kolonda 430x369 kalıyordu (kolonun %62'si)
- * ve metinde zaten geçen bilgileri tekrar ediyordu. Portre kolonu dolduruyor
- * ve sayfayı bir kişiye bağlıyor.
+ * Hero görseli: HUD çerçeveli portre kartı.
+ * Fotoğraf siyah-beyaz + yeşil duotone (style.md §Görsel dil); filtre CSS'te.
+ * Rozet renkli nokta yerine log etiketi kullanır: renk tek başına anlam taşımaz.
  */
 export default function Portrait({ lang = "tr" }: { lang?: Lang }) {
   return (
     <div className="portrait-wrap">
-      <span className="portrait-glow" aria-hidden />
       <Image
         src="/portrait.webp"
         alt={
@@ -21,11 +19,11 @@ export default function Portrait({ lang = "tr" }: { lang?: Lang }) {
         width={860}
         height={1147}
         priority
-        sizes="(max-width: 1000px) 60vw, 400px"
+        sizes="(max-width: 1000px) 60vw, 360px"
         className="portrait"
       />
       <span className="portrait-badge">
-        <span className="dot" />
+        <span className="tag">[ OK ]</span>
         {lang === "tr" ? "İşe açık" : "Open to work"}
       </span>
     </div>

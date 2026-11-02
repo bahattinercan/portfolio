@@ -43,6 +43,27 @@ export const ui = {
     language: { tr: "Dil", en: "Language" },
     theme: { tr: "Tema", en: "Theme" },
   },
+  /** Cybercore log etiketleri. Renk tek başına anlam taşımaz; metin her zaman görünür. */
+  log: {
+    ok: "OK",
+    muted: "N/A",
+    eof: "EOF",
+  },
+  /** Hero'daki anahtar-değer paneli: değerler mevcut içerikten, uydurma yok. */
+  spec: {
+    title: { tr: "sistem bilgisi", en: "system info" },
+    role: { tr: "rol", en: "role" },
+    location: { tr: "konum", en: "location" },
+    experience: { tr: "deneyim", en: "experience" },
+    experienceValue: {
+      tr: "2019'dan beri · 4+ yıl profesyonel",
+      en: "since 2019 · 4+ yrs professional",
+    },
+    stack: { tr: "yığın", en: "stack" },
+    stackValue: { tr: "Django · Node · Flutter", en: "Django · Node · Flutter" },
+    status: { tr: "durum", en: "status" },
+    statusValue: { tr: "işe açık", en: "open to work" },
+  },
 };
 
 export const hero = {

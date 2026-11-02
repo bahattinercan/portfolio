@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Portrait from "./Portrait";
 import {
   t,
+  type L,
   type Lang,
   profile,
   ui,
@@ -25,6 +26,28 @@ import {
 } from "@/content";
 
 type Theme = "dark" | "light";
+
+/** Üst menü sırası = sayfa bölümü sırası. Aktif bağlantı kaydırma ile işaretlenir. */
+const NAV: { id: string; label: L }[] = [
+  { id: "deneyim", label: ui.nav.experience },
+  { id: "yetenekler", label: ui.nav.skills },
+  { id: "isler", label: ui.nav.work },
+  { id: "vakalar", label: ui.nav.cases },
+  { id: "egitim", label: ui.nav.education },
+  { id: "iletisim", label: ui.nav.contact },
+];
+
+/** Bölüm başlığı: `>` prompt öneki dekoratif, ekran okuyucudan gizli. */
+function H2({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="h2 reveal">
+      <span className="prompt" aria-hidden>
+        &gt;
+      </span>
+      {children}
+    </h2>
+  );
+}
 
 const Icon = {
   github: (
@@ -63,6 +86,7 @@ const Icon = {
 export default function Portfolio() {
   const [lang, setLang] = useState<Lang>("tr");
   const [theme, setTheme] = useState<Theme>("dark");
+  const [active, setActive] = useState<string>("");
   const [ready, setReady] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -88,6 +112,24 @@ export default function Portfolio() {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("pf-theme", theme);
   }, [theme]);
+
+  // Aktif bölüm: viewport üst eşiğini geçen son bölüm. 6 ölçüm, ucuz.
+  // Eşik = yapışkan menü (56) + çapa payı (html scroll-padding 76 + section
+  // scroll-margin 72): menüden atlayınca hedef bölüm de "geçmiş" sayılır.
+  useEffect(() => {
+    const LINE = 160;
+    const onScroll = () => {
+      let current = "";
+      for (const { id } of NAV) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= LINE) current = id;
+      }
+      setActive(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Dili uyguladıktan sonra, EN içerik boyanmadan gizlemeyi kaldırma.
   useEffect(() => {
@@ -138,16 +180,19 @@ export default function Portfolio() {
     <div ref={rootRef}>
       <header className="topbar">
         <div className="wrap topbar-inner">
-          <div className="brand">
-            {profile.name} <em>· {profile.role}</em>
-          </div>
+          <a className="brand" href="#top">
+            ~/bahattin <em>· {profile.role}</em>
+          </a>
           <nav className="navlinks">
-            <a href="#deneyim">{t(lang, ui.nav.experience)}</a>
-            <a href="#yetenekler">{t(lang, ui.nav.skills)}</a>
-            <a href="#isler">{t(lang, ui.nav.work)}</a>
-            <a href="#vakalar">{t(lang, ui.nav.cases)}</a>
-            <a href="#egitim">{t(lang, ui.nav.education)}</a>
-            <a href="#iletisim">{t(lang, ui.nav.contact)}</a>
+            {NAV.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                aria-current={active === item.id ? "true" : undefined}
+              >
+                {t(lang, item.label)}
+              </a>
+            ))}
           </nav>
           <div className="toggles">
             <button
@@ -172,9 +217,14 @@ export default function Portfolio() {
 
       <main>
         {/* ---------- hero ---------- */}
-        <section className="hero">
+        <section className="hero" id="top">
           <div className="wrap hero-grid">
             <div className="reveal">
+              <p className="promptline">
+                <span className="prompt">~/bahattin</span>
+                <span>$ whoami</span>
+                <span className="caret" aria-hidden />
+              </p>
               <p className="eyebrow">
                 {profile.role.toUpperCase()} · {profile.location.toUpperCase()}
               </p>
@@ -186,7 +236,8 @@ export default function Portfolio() {
                 </p>
               ))}
               <p className="avail">
-                <span className="dot" /> {t(lang, ui.availability)}
+                <span className="tag">[ {ui.log.ok} ]</span>
+                {t(lang, ui.availability)}
               </p>
               <div className="actions">
                 <a className="btn btn-primary" href="#iletisim">
@@ -212,8 +263,36 @@ export default function Portfolio() {
                 </span>
               </div>
             </div>
-            <div className="reveal">
+            <div className="hero-side reveal">
               <Portrait lang={lang} />
+              <div className="spec">
+                <h2>{t(lang, ui.spec.title)}</h2>
+                <dl>
+                  <div className="spec-row">
+                    <dt>{t(lang, ui.spec.role)}</dt>
+                    <dd>{profile.role}</dd>
+                  </div>
+                  <div className="spec-row">
+                    <dt>{t(lang, ui.spec.location)}</dt>
+                    <dd>{profile.location}</dd>
+                  </div>
+                  <div className="spec-row">
+                    <dt>{t(lang, ui.spec.experience)}</dt>
+                    <dd>{t(lang, ui.spec.experienceValue)}</dd>
+                  </div>
+                  <div className="spec-row">
+                    <dt>{t(lang, ui.spec.stack)}</dt>
+                    <dd>{t(lang, ui.spec.stackValue)}</dd>
+                  </div>
+                  <div className="spec-row">
+                    <dt>{t(lang, ui.spec.status)}</dt>
+                    <dd>
+                      <span className="tag">[ {ui.log.ok} ]</span>{" "}
+                      {t(lang, ui.spec.statusValue)}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
             </div>
           </div>
         </section>
@@ -221,9 +300,9 @@ export default function Portfolio() {
         {/* ---------- ne yapıyorum ---------- */}
         <section id="ne-yapiyorum">
           <div className="wrap">
-            <h2 className="h2 reveal">
+            <H2>
               {lang === "tr" ? "Ne yapıyorum" : "What I do"}
-            </h2>
+            </H2>
             <p className="note reveal">
               {lang === "tr"
                 ? "Dört hat: backend, web, mobil ve masaüstü uygulamaları, oyun."
@@ -243,7 +322,7 @@ export default function Portfolio() {
         {/* ---------- deneyim ---------- */}
         <section id="deneyim">
           <div className="wrap">
-            <h2 className="h2 reveal">{t(lang, ui.nav.experience)}</h2>
+            <H2>{t(lang, ui.nav.experience)}</H2>
             <p className="note reveal">{t(lang, experienceNote)}</p>
             <div className="timeline">
               {experience.map((j) => {
@@ -253,6 +332,9 @@ export default function Portfolio() {
                     <div className="job-head">
                       <h3>{t(lang, j.role)}</h3>
                       <span className="period">{t(lang, j.period)}</span>
+                      <span className={`tag${muted ? " tag-muted" : ""}`}>
+                        [ {muted ? ui.log.muted : ui.log.ok} ]
+                      </span>
                     </div>
                     <p>{t(lang, j.scope)}</p>
                   </div>
@@ -265,7 +347,7 @@ export default function Portfolio() {
         {/* ---------- yetenekler ---------- */}
         <section id="yetenekler">
           <div className="wrap">
-            <h2 className="h2 reveal">{t(lang, ui.nav.skills)}</h2>
+            <H2>{t(lang, ui.nav.skills)}</H2>
             <p className="note reveal">{t(lang, proficiencyNote)}</p>
             <div className="bars">
               {proficiency.map((b) => (
@@ -276,7 +358,7 @@ export default function Portfolio() {
                 >
                   <span className="bar-label">
                     <span>{t(lang, b.label)}</span>
-                    <span>{b.value}%</span>
+                    <b>{b.value}%</b>
                   </span>
                   <span className="bar-track">
                     <span className="bar-fill" />
@@ -304,7 +386,7 @@ export default function Portfolio() {
         {/* ---------- işler ---------- */}
         <section id="isler">
           <div className="wrap">
-            <h2 className="h2 reveal">{t(lang, ui.nav.work)}</h2>
+            <H2>{t(lang, ui.nav.work)}</H2>
             <p className="note reveal">
               {lang === "tr"
                 ? "Her kart çalışan bir uygulamaya ait. Ekran görüntüleri gerçek sürümlerden; demo veri kullanılan yerlerde veriler sentetik."
@@ -354,7 +436,7 @@ export default function Portfolio() {
         {/* ---------- vaka çalışmaları ---------- */}
         <section id="vakalar">
           <div className="wrap">
-            <h2 className="h2 reveal">{t(lang, ui.nav.cases)}</h2>
+            <H2>{t(lang, ui.nav.cases)}</H2>
             <p className="note reveal">
               {lang === "tr"
                 ? "Bu dört ürünün kaynak kodu özel. Mühendislik anlatımları açık: problem, mimari, ölçülmüş kanıt ve bilinen sınırlar."
@@ -377,7 +459,7 @@ export default function Portfolio() {
         {/* ---------- eğitim ve sertifikalar ---------- */}
         <section id="egitim">
           <div className="wrap">
-            <h2 className="h2 reveal">{t(lang, ui.nav.education)}</h2>
+            <H2>{t(lang, ui.nav.education)}</H2>
             <div className="edu-grid">
               <div className="reveal">
                 {education.map((e) => (
@@ -426,9 +508,9 @@ export default function Portfolio() {
         {/* ---------- nasıl çalışıyorum ---------- */}
         <section id="yaklasim">
           <div className="wrap">
-            <h2 className="h2 reveal">
+            <H2>
               {lang === "tr" ? "Nasıl çalışıyorum" : "How I work"}
-            </h2>
+            </H2>
             <div className="howto reveal">
               {howIWork.map((item) => (
                 <div className="howto-item" key={item.label.tr}>
@@ -443,29 +525,37 @@ export default function Portfolio() {
         {/* ---------- iletişim ---------- */}
         <section className="contact" id="iletisim">
           <div className="wrap reveal">
-            <h2>
-              {lang === "tr"
-                ? "İş görüşmesi veya proje için"
-                : "For a role or a project"}
-            </h2>
-            <p>
-              {lang === "tr"
-                ? "E-posta en hızlı yol. Kısa bir tanım ve zaman çizelgesi gönderirsen uygun olup olmadığımı net biçimde söylerim."
-                : "Email is the fastest route. Send a short description and a timeline and I will tell you plainly whether I am a fit."}
-            </p>
-            <div className="actions">
-              <a className="btn btn-primary" href={`mailto:${profile.email}`}>
-                {profile.email}
-              </a>
-              <a className="btn" href={cvHref}>
-                {Icon.download} {t(lang, ui.cta.cv)}
-              </a>
-              <a className="btn" href={cvOther}>
-                {t(lang, ui.cta.cvOther)}
-              </a>
-              <a className="btn" href={profile.links.linkedin}>
-                LinkedIn
-              </a>
+            <div className="contact-panel">
+              <div className="contact-head">
+                <span className="prompt">~/bahattin</span>
+                <span>$ mail --to</span>
+              </div>
+              <div className="contact-body">
+                <h2>
+                  {lang === "tr"
+                    ? "İş görüşmesi veya proje için"
+                    : "For a role or a project"}
+                </h2>
+                <p>
+                  {lang === "tr"
+                    ? "E-posta en hızlı yol. Kısa bir tanım ve zaman çizelgesi gönderirsen uygun olup olmadığımı net biçimde söylerim."
+                    : "Email is the fastest route. Send a short description and a timeline and I will tell you plainly whether I am a fit."}
+                </p>
+                <div className="actions">
+                  <a className="btn btn-primary" href={`mailto:${profile.email}`}>
+                    {profile.email}
+                  </a>
+                  <a className="btn" href={cvHref}>
+                    {Icon.download} {t(lang, ui.cta.cv)}
+                  </a>
+                  <a className="btn" href={cvOther}>
+                    {t(lang, ui.cta.cvOther)}
+                  </a>
+                  <a className="btn" href={profile.links.linkedin}>
+                    LinkedIn
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -476,7 +566,10 @@ export default function Portfolio() {
           <span>
             © {new Date().getFullYear()} {profile.name} · {profile.location}
           </span>
-          <span>{t(lang, footerNote)}</span>
+          <span>
+            <span className="tag tag-muted">[ {ui.log.eof} ]</span>{" "}
+            {t(lang, footerNote)}
+          </span>
         </div>
       </footer>
     </div>
