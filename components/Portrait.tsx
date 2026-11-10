@@ -3,7 +3,7 @@ import type { Lang } from "@/content";
 
 /**
  * Hero görseli: HUD çerçeveli portre kartı.
- * Fotoğraf siyah-beyaz + yeşil duotone (style.md §Görsel dil); filtre CSS'te.
+ * Fotoğraf filtre/ton efekti olmadan gösterilir.
  * Rozet renkli nokta yerine log etiketi kullanır: renk tek başına anlam taşımaz.
  */
 export default function Portrait({ lang = "tr" }: { lang?: Lang }) {
