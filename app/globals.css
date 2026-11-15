@@ -1223,3 +1223,58 @@ footer {
     grid-template-columns: 80px minmax(0, 1fr);
   }
 }
+
+/* ---------------- gizlilik / privacy ---------------- */
+/* Tek sütun okunur metin: hukuki sayfa, dekor yok. Renkler mevcut token'lardan. */
+.legal {
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: 72px 0 96px;
+  color: var(--ink-muted, var(--ink));
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+.legal h1 {
+  margin: 8px 0 6px;
+  color: var(--ink);
+}
+
+.legal h2 {
+  margin: 34px 0 8px;
+  color: var(--ink);
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.legal p {
+  margin: 0 0 12px;
+}
+
+.legal ul {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.legal li::marker {
+  color: var(--accent);
+}
+
+.legal a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal hr {
+  margin: 48px 0 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.legal .note {
+  color: var(--ink-faint);
+  font-size: 0.8125rem;
+}
